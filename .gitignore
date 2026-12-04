@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.vscode/
+data/enrolled_users/
+data/raw_dataset/
+data/processed_dataset/
+*.key
+*.db

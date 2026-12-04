@@ -1,0 +1,26 @@
+{
+  "dataset_version": "v1.0-ROSE-Youtu-Compatible-Custom",
+  "preprocessing": {
+    "input_size": [
+      128,
+      128
+    ],
+    "inner_face_crop_ratio": 0.8,
+    "color_spaces": [
+      "BGR",
+      "GRAY",
+      "YCrCb",
+      "HSV",
+      "2D_FFT_Magnitude"
+    ]
+  },
+  "training_hyperparameters": {
+    "batch_size": 16,
+    "lr_stage1": 0.015,
+    "lr_finetune": 0.004
+  },
+  "input_dim": 36,
+  "hidden_dim": 24,
+  "liveness_threshold": 0.5,
+  "saved_at": "2026-11-13T16:04:28.357143+00:00"
+}
