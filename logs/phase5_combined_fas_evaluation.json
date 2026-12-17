@@ -1,0 +1,53 @@
+{
+  "generated_at_utc": "2026-12-17T19:35:01.106197+00:00",
+  "calibrated_threshold": 0.69,
+  "best_val_loss": 0.4624,
+  "validation_metrics_iso_30107_3": {
+    "samples": 508,
+    "live_samples": 251,
+    "spoof_samples": 257,
+    "threshold": 0.69,
+    "Accuracy": 0.8051,
+    "APCER": 0.1167,
+    "BPCER": 0.2749,
+    "ACER": 0.1958,
+    "confusion_matrix": {
+      "TP_live": 182,
+      "TN_spoof": 227,
+      "FP_spoof_accepted": 30,
+      "FN_live_rejected": 69
+    }
+  },
+  "external_unseen_test_iso_30107_3": {
+    "samples": 700,
+    "live_samples": 350,
+    "spoof_samples": 350,
+    "threshold": 0.69,
+    "Accuracy": 0.7957,
+    "APCER": 0.1714,
+    "BPCER": 0.2371,
+    "ACER": 0.2043,
+    "confusion_matrix": {
+      "TP_live": 267,
+      "TN_spoof": 290,
+      "FP_spoof_accepted": 60,
+      "FN_live_rejected": 83
+    }
+  },
+  "local_unseen_test_iso_30107_3": {
+    "samples": 10,
+    "live_samples": 2,
+    "spoof_samples": 8,
+    "threshold": 0.69,
+    "Accuracy": 1.0,
+    "APCER": 0.0,
+    "BPCER": 0.0,
+    "ACER": 0.0,
+    "confusion_matrix": {
+      "TP_live": 2,
+      "TN_spoof": 8,
+      "FP_spoof_accepted": 0,
+      "FN_live_rejected": 0
+    }
+  }
+}

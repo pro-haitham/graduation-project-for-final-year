@@ -7,3 +7,10 @@ data/raw_dataset/
 data/processed_dataset/
 *.key
 *.db
+
+data/keys/
+*.enc
+
+data/external_fas_dataset/
+
+data/external_fas_dataset/

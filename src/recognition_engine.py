@@ -1,124 +1,124 @@
 ﻿import os
 import json
-import hashlib
-from datetime import datetime, timezone
+import glob
 import cv2
 import numpy as np
-from typing import Dict, List, Tuple, Any
+from typing import Dict, List, Optional, Tuple
+from src.biometric_vault import BiometricVault
+
 
 class RecognitionEngine:
     """
-    Manages SFace (ArcFace-based) 128-D face embedding extraction,
-    user enrollment storage, and cosine similarity identity verification.
+    SFace Biometric Identity Engine backed by AES-256-GCM Encrypted Template Vault (Day 23).
     """
     def __init__(
         self,
-        recognizer_model_path: str = "models/face_recognition_sface_2021dec.onnx",
+        model_path: str = "models/face_recognition_sface_2021dec.onnx",
         db_dir: str = "data/enrolled_users",
-        cosine_threshold: float = 0.42
+        similarity_threshold: float = 0.42
     ) -> None:
-        if not os.path.exists(recognizer_model_path):
-            raise FileNotFoundError(
-                f"Recognizer model missing at '{recognizer_model_path}'."
-            )
-
-        self.recognizer = cv2.FaceRecognizerSF.create(
-            model=recognizer_model_path,
-            config=""
-        )
+        self.model_path = model_path
         self.db_dir = db_dir
-        self.cosine_threshold = cosine_threshold
+        self.similarity_threshold = similarity_threshold
         os.makedirs(self.db_dir, exist_ok=True)
-        self.enrolled_templates: Dict[str, Dict[str, Any]] = self._load_all_templates()
+
+        self.recognizer = cv2.FaceRecognizerSF.create(self.model_path, "")
+        self.vault = BiometricVault(
+            vault_path=os.path.join(self.db_dir, "encrypted_templates.json"),
+            key_path="data/keys/biometric_master.key"
+        )
+        self.enrolled_templates: Dict[str, np.ndarray] = {}
+        self.user_roles: Dict[str, str] = {}
+        self._load_and_migrate_templates()
+
+    def _load_and_migrate_templates(self) -> None:
+        # 1. Load already-encrypted templates from AES-256-GCM vault
+        self.enrolled_templates, self.user_roles = self.vault.load_vault()
+
+        # 2. Migrate any legacy plaintext .npy / .json templates into encrypted vault & remove plaintext
+        migrated = False
+        for npy_file in glob.glob(os.path.join(self.db_dir, "*.npy")):
+            uid = os.path.splitext(os.path.basename(npy_file))[0]
+            emb = np.load(npy_file).astype(np.float32).flatten()
+            norm = np.linalg.norm(emb)
+            if norm > 0:
+                emb = emb / norm
+            self.enrolled_templates[uid] = emb
+            self.user_roles.setdefault(uid, "admin" if len(self.enrolled_templates) == 1 else "standard")
+            os.remove(npy_file)
+            migrated = True
+
+        legacy_json = os.path.join(self.db_dir, "templates.json")
+        if os.path.exists(legacy_json):
+            with open(legacy_json, "r", encoding="utf-8") as f:
+                raw_data = json.load(f)
+            for uid, vec_list in raw_data.items():
+                emb = np.array(vec_list, dtype=np.float32).flatten()
+                norm = np.linalg.norm(emb)
+                if norm > 0:
+                    emb = emb / norm
+                self.enrolled_templates[uid] = emb
+                self.user_roles.setdefault(uid, "admin" if len(self.enrolled_templates) == 1 else "standard")
+            os.remove(legacy_json)
+            migrated = True
+
+        if migrated:
+            self.vault.save_vault(self.enrolled_templates, self.user_roles)
 
     def extract_embedding(self, frame: np.ndarray, face_row: np.ndarray) -> np.ndarray:
-        """Aligns the detected face using its 5 landmarks and extracts a normalized 128-D embedding."""
-        aligned_face = self.recognizer.alignCrop(frame, face_row)
-        embedding = self.recognizer.feature(aligned_face)
-        norm = np.linalg.norm(embedding)
-        return embedding / norm if norm > 0 else embedding
+        aligned = self.recognizer.alignCrop(frame, face_row)
+        feat = self.recognizer.feature(aligned)
+        vec = feat.flatten().astype(np.float32)
+        norm = np.linalg.norm(vec)
+        return (vec / norm) if norm > 0 else vec
 
-    @staticmethod
-    def _derive_user_id(username: str) -> str:
-        """Creates a non-sensitive derived identifier."""
-        clean_name = username.strip().lower().encode("utf-8")
-        return "USR_" + hashlib.sha256(clean_name).hexdigest()[:12].upper()
-
-    def register_user(self, username: str, embeddings: List[np.ndarray], consent_given: bool = True) -> str:
-        """Saves averaged + individual multi-angle embeddings for a consenting user."""
-        if not consent_given:
-            raise PermissionError("User registration aborted: explicit biometric consent is required.")
-        if not username or not username.strip():
-            raise ValueError("Username cannot be empty.")
-        if len(embeddings) == 0:
-            raise ValueError("At least one valid face embedding is required for registration.")
-
-        user_id = self._derive_user_id(username)
-        user_folder = os.path.join(self.db_dir, user_id)
-        os.makedirs(user_folder, exist_ok=True)
-
+    def enroll_user(self, user_id: str, embeddings: List[np.ndarray], role: str = "standard") -> bool:
+        if not embeddings:
+            return False
         stacked = np.vstack(embeddings)
-        centroid = np.mean(stacked, axis=0, keepdims=True)
-        centroid = centroid / np.linalg.norm(centroid)
+        mean_vec = np.mean(stacked, axis=0).astype(np.float32)
+        norm = np.linalg.norm(mean_vec)
+        if norm == 0:
+            return False
+        mean_vec /= norm
 
-        record = {
-            "user_id": user_id,
-            "username": username.strip(),
-            "consent": consent_given,
-            "enrolled_at": datetime.now(timezone.utc).isoformat(),
-            "sample_count": len(embeddings),
-            "centroid_embedding": centroid.flatten().tolist(),
-            "sample_embeddings": [emb.flatten().tolist() for emb in embeddings]
-        }
+        self.enrolled_templates[user_id] = mean_vec
+        if not self.user_roles:
+            self.user_roles[user_id] = "admin"
+        else:
+            self.user_roles[user_id] = role
+        self.vault.save_vault(self.enrolled_templates, self.user_roles)
+        return True
 
-        template_path = os.path.join(user_folder, "template.json")
-        with open(template_path, "w", encoding="utf-8") as f:
-            json.dump(record, f, indent=2)
-
-        self.enrolled_templates[user_id] = record
-        return user_id
-
-    def _load_all_templates(self) -> Dict[str, Dict[str, Any]]:
-        """Loads all enrolled user templates from disk into memory."""
-        templates: Dict[str, Dict[str, Any]] = {}
-        if not os.path.exists(self.db_dir):
-            return templates
-
-        for entry in os.listdir(self.db_dir):
-            template_file = os.path.join(self.db_dir, entry, "template.json")
-            if os.path.isfile(template_file):
-                try:
-                    with open(template_file, "r", encoding="utf-8") as f:
-                        data = json.load(f)
-                        templates[data["user_id"]] = data
-                except (json.JSONDecodeError, KeyError):
-                    continue
-        return templates
-
-    def verify_identity(self, live_embedding: np.ndarray) -> Tuple[bool, str, float]:
-        """Compares a live face embedding against all stored templates."""
+    def verify_identity(self, probe_embedding: np.ndarray) -> Tuple[bool, str, float]:
         if not self.enrolled_templates:
-            return False, "No Enrolled Users", 0.0
+            return False, "Unknown", 0.0
 
+        best_user = "Unknown"
         best_score = -1.0
-        best_username = "Unknown"
-        live_vec = live_embedding.flatten()
+        for uid, stored_emb in self.enrolled_templates.items():
+            score = float(np.dot(probe_embedding, stored_emb))
+            if score > best_score:
+                best_score = score
+                best_user = uid
 
-        for user_id, data in self.enrolled_templates.items():
-            centroid_vec = np.array(data["centroid_embedding"], dtype=np.float32)
-            centroid_score = float(np.dot(live_vec, centroid_vec))
+        is_match = best_score >= self.similarity_threshold
+        return is_match, (best_user if is_match else "Unknown"), best_score
 
-            sample_scores = [
-                float(np.dot(live_vec, np.array(s, dtype=np.float32)))
-                for s in data.get("sample_embeddings", [])
-            ]
-            max_sample_score = max(sample_scores) if sample_scores else centroid_score
-            combined_score = 0.6 * centroid_score + 0.4 * max_sample_score
+    def get_user_role(self, user_id: str) -> str:
+        return self.user_roles.get(user_id, "standard")
 
-            if combined_score > best_score:
-                best_score = combined_score
-                best_username = data["username"]
+    def set_user_role(self, user_id: str, role: str) -> bool:
+        if user_id not in self.enrolled_templates or role not in ("admin", "standard"):
+            return False
+        self.user_roles[user_id] = role
+        self.vault.save_vault(self.enrolled_templates, self.user_roles)
+        return True
 
-        if best_score >= self.cosine_threshold:
-            return True, best_username, best_score
-        return False, "Unknown", best_score
+    def delete_user(self, user_id: str) -> bool:
+        if user_id not in self.enrolled_templates:
+            return False
+        del self.enrolled_templates[user_id]
+        self.user_roles.pop(user_id, None)
+        self.vault.save_vault(self.enrolled_templates, self.user_roles)
+        return True

@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-13T16:04:28.365061+00:00",
+  "timestamp": "2026-12-17T19:38:33.846955+00:00",
   "dataset_version": "v1.0-ROSE-Youtu-Compatible-Custom",
   "architecture": "MobileNetV3-Style Multi-Domain Micro-Texture & FFT Classifier",
   "training_settings": {
@@ -10,38 +10,38 @@
     "lr_stage2_finetune": 0.004,
     "epochs_stage1": 80,
     "epochs_finetune": 80,
-    "liveness_threshold": 0.5
+    "liveness_threshold": 0.69
   },
   "samples": {
-    "train": 70,
-    "val": 14,
-    "test": 16
+    "train": 42,
+    "val": 8,
+    "test": 10
   },
   "day15_stage_comparison": {
     "Stage1_Frozen_HeadOnly": {
-      "best_val_loss": 0.573,
-      "best_val_acc": 0.7857
+      "best_val_loss": 0.0494,
+      "best_val_acc": 1.0
     },
     "Stage2_Unfrozen_FineTuned": {
-      "best_val_loss": 0.5695,
-      "best_val_acc": 0.8571
+      "best_val_loss": 0.0234,
+      "best_val_acc": 1.0
     },
     "retained_version": "Stage2_Unfrozen_FineTuned"
   },
   "metrics_iso_30107_3": {
-    "Test_Accuracy": 0.875,
+    "Test_Accuracy": 1.0,
     "APCER_Overall": 0.0,
     "APCER_By_Attack": {
       "spoof_print": 0.0,
       "spoof_replay": 0.0
     },
     "APCER_WorstCase": 0.0,
-    "BPCER": 0.25,
-    "ACER": 0.125
+    "BPCER": 0.0,
+    "ACER": 0.0
   },
   "day16_error_analysis": {
-    "True_Positives_Live": 6,
-    "False_Negatives_BonaFideRejected": 2,
+    "True_Positives_Live": 2,
+    "False_Negatives_BonaFideRejected": 0,
     "True_Negatives_SpoofBlocked": 8,
     "False_Positives_SpoofAccepted": 0
   },
@@ -50,65 +50,65 @@
       "stage": "Stage1_FrozenBackbone_HeadOnly",
       "backbone_frozen": true,
       "epoch": 20,
-      "train_loss": 0.5589,
-      "val_loss": 0.5971,
-      "val_acc": 0.9286
+      "train_loss": 0.3099,
+      "val_loss": 0.2485,
+      "val_acc": 1.0
     },
     {
       "stage": "Stage1_FrozenBackbone_HeadOnly",
       "backbone_frozen": true,
       "epoch": 40,
-      "train_loss": 0.4912,
-      "val_loss": 0.5775,
-      "val_acc": 0.7857
+      "train_loss": 0.1672,
+      "val_loss": 0.1138,
+      "val_acc": 1.0
     },
     {
       "stage": "Stage1_FrozenBackbone_HeadOnly",
       "backbone_frozen": true,
       "epoch": 60,
-      "train_loss": 0.4472,
-      "val_loss": 0.5743,
-      "val_acc": 0.7857
+      "train_loss": 0.1134,
+      "val_loss": 0.07,
+      "val_acc": 1.0
     },
     {
       "stage": "Stage1_FrozenBackbone_HeadOnly",
       "backbone_frozen": true,
       "epoch": 80,
-      "train_loss": 0.4168,
-      "val_loss": 0.5745,
-      "val_acc": 0.7857
+      "train_loss": 0.0857,
+      "val_loss": 0.0494,
+      "val_acc": 1.0
     },
     {
       "stage": "Stage2_Unfrozen_FineTuning",
       "backbone_frozen": false,
       "epoch": 20,
-      "train_loss": 0.3823,
-      "val_loss": 0.5722,
-      "val_acc": 0.8571
+      "train_loss": 0.0713,
+      "val_loss": 0.0394,
+      "val_acc": 1.0
     },
     {
       "stage": "Stage2_Unfrozen_FineTuning",
       "backbone_frozen": false,
       "epoch": 40,
-      "train_loss": 0.3564,
-      "val_loss": 0.571,
-      "val_acc": 0.8571
+      "train_loss": 0.061,
+      "val_loss": 0.0324,
+      "val_acc": 1.0
     },
     {
       "stage": "Stage2_Unfrozen_FineTuning",
       "backbone_frozen": false,
       "epoch": 60,
-      "train_loss": 0.3361,
-      "val_loss": 0.5741,
-      "val_acc": 0.8571
+      "train_loss": 0.0532,
+      "val_loss": 0.0274,
+      "val_acc": 1.0
     },
     {
       "stage": "Stage2_Unfrozen_FineTuning",
       "backbone_frozen": false,
       "epoch": 80,
-      "train_loss": 0.3185,
-      "val_loss": 0.575,
-      "val_acc": 0.8571
+      "train_loss": 0.047,
+      "val_loss": 0.0234,
+      "val_acc": 1.0
     }
   ],
   "model_reload_verified": true,

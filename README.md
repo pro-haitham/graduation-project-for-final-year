@@ -1,14 +1,25 @@
-﻿# Anti-Spoofing Facial Authentication System (Days 1-22)
+﻿# Anti-Spoofing Facial Authentication System (Days 1-25)
 
 ## Overview
-Multi-layered biometric authentication combining YuNet Face Detection, MobileNetV3-Style Passive FAS (Spatial/Chromatic/2D-FFT), Randomized 3D Active Liveness, and SFace Recognition.
+Offline-capable, multi-layered biometric authentication system combining **YuNet** face detection, a **36-D Spatial/Chromatic/2D-FFT Passive FAS MLP**, **Randomized 3D Active Liveness**, **SFace** identity recognition, **AES-256-GCM** biometric template encryption, **SHA-256** hash-chained SQLite auditing, and **Role-Based Access Control (RBAC)**.
 
-## Phase 1-4 Verified Deliverables
-- **Phase 1 (Days 1-7):** YuNet 5-point landmark detection, quality filtering, multi-sample enrollment, and SFace cosine verification (threshold=0.42).
-- **Phase 2 (Days 8-10):** Real/Spoof dataset pipeline (live, spoof_print, spoof_replay), video frame extraction, and leak-free Train/Val/Test split (data/processed_dataset/dataset_manifest.json).
-- **Phase 3 (Days 11-17):** Two-stage training (Frozen Head -> Unfrozen Fine-Tuning). Unseen Test Set ISO/IEC 30107-3 Metrics: Accuracy: 87.5%, APCER: 0.0000, BPCER: 0.2500, ACER: 0.1250 (logs/phase3_fas_evaluation.json).
-- **Phase 4 (Days 18-22):** 3D Head-Turn, Eyeball-Slit Blink, and Multi-Cue Smile active challenges integrated with 12-frame rolling passive score aggregation (logs/phase4_integrated_auth_log.csv).
+## Verified Deliverables (Phases 1-5)
+- **Phase 1 (Days 1-7):** YuNet 5-point landmark detection, quality filtering, multi-sample enrollment, and SFace cosine verification (`threshold=0.42`).
+- **Phase 2 (Days 8-10):** Real/Spoof dataset pipeline (`live`, `spoof_print`, `spoof_replay`) plus external multi-source ingestion (`build_external_fas_dataset.py`: 3,600 balanced `224x224` YuNet face crops, SHA-256 deduplicated, zero split leakage).
+- **Phase 3 (Days 11-17 + Combined Retraining):** Two-stage training (Frozen Hidden Warm-up -> Unfrozen Fine-Tuning) evaluated under **ISO/IEC 30107-3** (`logs/phase5_combined_fas_evaluation.json`):
 
-## How to Run
-- Interactive App: python main.py
-- Automated Audit (Days 8-22): python verify_days_8_to_22.py
+| Evaluation Split | Samples | Calibrated Threshold | Accuracy | APCER | BPCER | ACER |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| External Unseen Test (`archive3`) | 700 | `0.6900` | 79.57% | 0.1714 | 0.2371 | 0.2043 |
+| Local Webcam Unseen Test | 10 | `0.6900` | 100.00% | 0.0000 | 0.0000 | 0.0000 |
+
+- **Phase 4 (Days 18-22):** 3D Head-Turn, Eyeball-Slit Blink, and Multi-Cue Smile active challenges integrated with 12-frame rolling passive score aggregation (`logs/phase4_integrated_auth_log.csv`).
+- **Phase 5 (Days 23-25):**
+  - **Day 23 (ISO/IEC 24745 Biometric Encryption):** AES-256-GCM template vault (`src/biometric_vault.py`) with unique 96-bit nonces and `user_id` AAD binding to block template-swapping attacks.
+  - **Day 24 (Tamper-Evident Audit & Lockout):** SHA-256 hash-chained SQLite audit ledger (`src/security_audit.py`) with 3-strike anti-brute-force / anti-spoof cooldown lockout.
+  - **Day 25 (Role-Based Access Control):** Admin vs. Standard role enforcement (`src/rbac_manager.py`), last-admin protection, and PBKDF2-HMAC-SHA256 (600,000 iterations) fallback admin authentication.
+
+## How to Run (100% Offline)
+- Interactive App: `python main.py`
+- Pipeline Audit (Days 8-22): `python verify_days_8_to_22.py`
+- Security Audit (Days 23-25): `python verify_days_23_to_25.py`
