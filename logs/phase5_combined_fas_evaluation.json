@@ -1,44 +1,44 @@
 {
-  "generated_at_utc": "2026-12-17T19:40:46.556257+00:00",
-  "calibrated_threshold": 0.69,
-  "best_val_loss": 0.4624,
+  "generated_at_utc": "2026-12-17T20:17:40.456633+00:00",
+  "calibrated_threshold": 0.48,
+  "best_val_loss": 0.4823,
   "validation_metrics_iso_30107_3": {
-    "samples": 508,
-    "live_samples": 251,
+    "samples": 513,
+    "live_samples": 256,
     "spoof_samples": 257,
-    "threshold": 0.69,
-    "Accuracy": 0.8051,
-    "APCER": 0.1167,
-    "BPCER": 0.2749,
-    "ACER": 0.1958,
+    "threshold": 0.48,
+    "Accuracy": 0.8012,
+    "APCER": 0.2412,
+    "BPCER": 0.1562,
+    "ACER": 0.1987,
     "confusion_matrix": {
-      "TP_live": 182,
-      "TN_spoof": 227,
-      "FP_spoof_accepted": 30,
-      "FN_live_rejected": 69
+      "TP_live": 216,
+      "TN_spoof": 195,
+      "FP_spoof_accepted": 62,
+      "FN_live_rejected": 40
     }
   },
   "external_unseen_test_iso_30107_3": {
     "samples": 700,
     "live_samples": 350,
     "spoof_samples": 350,
-    "threshold": 0.69,
-    "Accuracy": 0.7957,
-    "APCER": 0.1714,
-    "BPCER": 0.2371,
-    "ACER": 0.2043,
+    "threshold": 0.48,
+    "Accuracy": 0.8014,
+    "APCER": 0.2686,
+    "BPCER": 0.1286,
+    "ACER": 0.1986,
     "confusion_matrix": {
-      "TP_live": 267,
-      "TN_spoof": 290,
-      "FP_spoof_accepted": 60,
-      "FN_live_rejected": 83
+      "TP_live": 305,
+      "TN_spoof": 256,
+      "FP_spoof_accepted": 94,
+      "FN_live_rejected": 45
     }
   },
   "local_unseen_test_iso_30107_3": {
     "samples": 10,
     "live_samples": 2,
     "spoof_samples": 8,
-    "threshold": 0.69,
+    "threshold": 0.48,
     "Accuracy": 1.0,
     "APCER": 0.0,
     "BPCER": 0.0,

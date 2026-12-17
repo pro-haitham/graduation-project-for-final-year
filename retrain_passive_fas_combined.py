@@ -221,7 +221,7 @@ def train_two_stage_mlp(
     )
     best_thr = 0.50
     best_key = (float("inf"), float("inf"))
-    for thr in np.linspace(0.30, 0.70, 41):
+    for thr in np.linspace(0.35, 0.58, 24):
         m_val = compute_iso_metrics(y_val, best_val_probs, float(thr))
         key = (m_val["ACER"], m_val["APCER"])
         if key < best_key:
@@ -251,13 +251,24 @@ def main() -> None:
     X_loc_va, y_loc_va = load_features_from_split(model, LOCAL_DIR / "val", "local")
     X_loc_te, y_loc_te = load_features_from_split(model, LOCAL_DIR / "test", "local")
 
-    # Combine train splits (with local domain upweighting if present)
+    # Combine train splits with 1:1 balanced local domain upweighting (prevents local spoof bias)
     train_X_parts = [X_ext_tr]
     train_y_parts = [y_ext_tr]
     if len(y_loc_tr) > 0:
-        for _ in range(LOCAL_TRAIN_UPWEIGHT):
-            train_X_parts.append(X_loc_tr)
-            train_y_parts.append(y_loc_tr)
+        loc_live_mask = (y_loc_tr.reshape(-1) >= 0.5)
+        loc_spoof_mask = ~loc_live_mask
+        X_ll, y_ll = X_loc_tr[loc_live_mask], y_loc_tr[loc_live_mask]
+        X_ls, y_ls = X_loc_tr[loc_spoof_mask], y_loc_tr[loc_spoof_mask]
+        target_local_per_class = 250
+        rng_bal = np.random.default_rng(SEED)
+        if len(y_ll) > 0:
+            idx_ll = rng_bal.choice(len(y_ll), size=target_local_per_class, replace=True)
+            train_X_parts.append(X_ll[idx_ll])
+            train_y_parts.append(y_ll[idx_ll])
+        if len(y_ls) > 0:
+            idx_ls = rng_bal.choice(len(y_ls), size=target_local_per_class, replace=True)
+            train_X_parts.append(X_ls[idx_ls])
+            train_y_parts.append(y_ls[idx_ls])
 
     X_train = np.vstack(train_X_parts)
     y_train = np.vstack(train_y_parts)
